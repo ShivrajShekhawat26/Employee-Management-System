@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCM Employee Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+<div class="max-w-7xl mx-auto p-6">
+
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-6 rounded-3xl shadow-xl mb-8">
+        <h1 class="text-4xl font-bold">EMS Employee Management System</h1>
+        <p class="mt-2 text-lg text-blue-100">Spring Boot</p>
+
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Add Employee Form -->
+        <div class="bg-white rounded-3xl shadow-lg p-6">
+            <h2 class="text-2xl font-bold mb-5 text-gray-700">Add Employee</h2>
+
+            <form id="employeeForm" class="space-y-4">
+                <input type="text" id="name" placeholder="Enter Name"
+                       class="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+
+                <input type="email" id="email" placeholder="Enter Email"
+                       class="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+
+                <input type="number" id="salary" placeholder="Enter Salary"
+                       class="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500">
+
+                <button type="submit"
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition duration-300">
+                    Save Employee
+                </button>
+            </form>
+        </div>
+
+        <!-- Search Section -->
+        <div class="bg-white rounded-3xl shadow-lg p-6">
+            <h2 class="text-2xl font-bold mb-5 text-gray-700">Search Employee</h2>
+
+            <div class="space-y-4">
+                <input type="text" id="searchName" placeholder="Search By Name"
+                       class="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500">
+
+                <button onclick="searchByName()"
+                        class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-xl font-semibold">
+                    Search Name
+                </button>
+
+                <input type="number" id="searchSalary" placeholder="Search By Salary"
+                       class="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+
+                <button onclick="searchBySalary()"
+                        class="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded-xl font-semibold">
+                    Search Salary
+                </button>
+            </div>
+        </div>
+
+        <!-- Update/Delete -->
+        <div class="bg-white rounded-3xl shadow-lg p-6">
+            <h2 class="text-2xl font-bold mb-5 text-gray-700">Update / Delete</h2>
+
+            <div class="space-y-4">
+                <input type="number" id="updateId" placeholder="Employee ID"
+                       class="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500">
+
+                <input type="text" id="updateName" placeholder="New Name"
+                       class="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500">
+
+                <input type="number" id="updateSalary" placeholder="New Salary"
+                       class="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-500">
+
+                <button onclick="updateEmployee()"
+                        class="w-full bg-yellow-500 hover:bg-yellow-600 text-white py-3 rounded-xl font-semibold">
+                    Update Employee
+                </button>
+
+                <button onclick="deleteEmployee()"
+                        class="w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-semibold">
+                    Delete Employee
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Table -->
+    <div class="bg-white rounded-3xl shadow-xl mt-8 p-6 overflow-x-auto">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-3xl font-bold text-gray-700">All Employees</h2>
+
+            <button onclick="loadEmployees()"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-xl font-semibold">
+                Refresh
+            </button>
+        </div>
+
+        <table class="w-full border-collapse">
+            <thead>
+            <tr class="bg-gray-200 text-gray-700">
+                <th class="p-4 text-left">ID</th>
+                <th class="p-4 text-left">Name</th>
+                <th class="p-4 text-left">Email</th>
+                <th class="p-4 text-left">Salary</th>
+            </tr>
+            </thead>
+
+            <tbody id="employeeTable" class="text-gray-700">
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+
+    const BASE_URL = 'http://localhost:8082';
+
+    // Load All Employees
+    async function loadEmployees() {
+        const response = await fetch(`${BASE_URL}/all`);
+        const data = await response.json();
+
+        const table = document.getElementById('employeeTable');
+        table.innerHTML = '';
+
+        data.forEach(emp => {
+            table.innerHTML += `
+                <tr class="border-b hover:bg-gray-100 transition">
+                    <td class="p-4">${emp.id}</td>
+                    <td class="p-4">${emp.name}</td>
+                    <td class="p-4">${emp.email}</td>
+                    <td class="p-4">₹ ${emp.salary}</td>
+                </tr>
+            `;
+        });
+    }
+
+    // Add Employee
+    document.getElementById('employeeForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const employee = {
+            name: document.getElementById('name').value,
+            email: document.getElementById('email').value,
+            salary: document.getElementById('salary').value
+        };
+
+        await fetch(`${BASE_URL}/add`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(employee)
+        });
+
+        alert('Employee Added Successfully');
+        loadEmployees();
+        document.getElementById('employeeForm').reset();
+    });
+
+    // Search By Name
+    async function searchByName() {
+        const name = document.getElementById('searchName').value;
+
+        const response = await fetch(`${BASE_URL}/name/${name}`);
+        const data = await response.json();
+
+        showSearchResult(data);
+    }
+
+    // Search By Salary
+    async function searchBySalary() {
+        const salary = document.getElementById('searchSalary').value;
+
+        const response = await fetch(`${BASE_URL}/salary/${salary}`);
+        const data = await response.json();
+
+        showSearchResult(data);
+    }
+
+    // Show Search Result
+    function showSearchResult(data) {
+        const table = document.getElementById('employeeTable');
+        table.innerHTML = '';
+
+        data.forEach(emp => {
+            table.innerHTML += `
+                <tr class="border-b hover:bg-gray-100 transition">
+                    <td class="p-4">${emp.id}</td>
+                    <td class="p-4">${emp.name}</td>
+                    <td class="p-4">${emp.email}</td>
+                    <td class="p-4">₹ ${emp.salary}</td>
+                </tr>
+            `;
+        });
+    }
+
+    // Update Employee
+    async function updateEmployee() {
+        const id = document.getElementById('updateId').value;
+
+        const updatedEmployee = {
+            name: document.getElementById('updateName').value,
+            salary: document.getElementById('updateSalary').value
+        };
+
+        await fetch(`${BASE_URL}/${id}`, {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(updatedEmployee)
+        });
+
+        alert('Employee Updated Successfully');
+        loadEmployees();
+    }
+
+    // Delete Employee
+    async function deleteEmployee() {
+        const id = document.getElementById('updateId').value;
+
+        await fetch(`${BASE_URL}/${id}`, {
+            method: 'DELETE'
+        });
+
+        alert('Employee Deleted Successfully');
+        loadEmployees();
+    }
+
+    // Auto Load
+    loadEmployees();
+
+</script>
+
+</body>
+</html>
